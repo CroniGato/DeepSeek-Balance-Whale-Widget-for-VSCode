@@ -712,7 +712,7 @@ public class WhaleOverlayForm : Form {
       if (r < 0) { group = i; break; }
     }
     if (group == 0) {
-      string peakTxt = isPeak ? (peakMode ? "梁文峰" : "高峰时段") : (peakMode ? "梁文峰" : "空闲时段");
+      string peakTxt = isPeak ? (peakMode ? "梁文峰" : "高峰时段") : (peakMode ? "梁文谷" : "空闲时段");
       bubbleLines = new string[] { "当前时间段为:", peakTxt, "今日已用 " + FormatMoney(todayUsage, currency) };
     } else if (group == 3) {
       StartGifBubble();

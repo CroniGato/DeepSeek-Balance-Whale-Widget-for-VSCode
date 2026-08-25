@@ -296,7 +296,7 @@ function buildGroup1() {
   var offText = '空闲时段'
   var peakText = '高峰时段'
   if (peakMode === 'liangwen') {
-    offText = '梁文峰'
+    offText = '梁文谷'
     peakText = '梁文峰'
   } else if (peakMode === 'qiangqiang') {
     offText = '!?谷谷?!'
