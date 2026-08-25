@@ -1,0 +1,72 @@
+{
+  "name": "deepseek-whale-widget",
+  "displayName": "DeepSeek 小鲸鱼余额挂件",
+  "description": "一只住在 VS Code 里的小鲸鱼娘，帮你盯着 DeepSeek 账户余额。自动复用 Cline 配置的 API Key，零重复配置。",
+  "version": "0.1.0",
+  "publisher": "topo-local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "icon": "media/DSniang1.png",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "deepseekWhale.show",
+        "title": "小鲸鱼：显示/隐藏鲸鱼娘挂件"
+      },
+      {
+        "command": "deepseekWhale.refresh",
+        "title": "小鲸鱼：刷新余额"
+      },
+      {
+        "command": "deepseekWhale.setKey",
+        "title": "小鲸鱼：设置 API Key"
+      },
+      {
+        "command": "deepseekWhale.clearKey",
+        "title": "小鲸鱼：清除手动设置的 API Key"
+      }
+    ],
+    "configuration": {
+      "title": "DeepSeek 小鲸鱼",
+      "properties": {
+        "deepseekWhale.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 10,
+          "maximum": 3600,
+          "description": "余额自动刷新间隔（秒）"
+        },
+        "deepseekWhale.lowBalanceWarning": {
+          "type": "number",
+          "default": 5,
+          "description": "余额低于该金额时状态栏变黄（CNY），0 表示关闭"
+        },
+        "deepseekWhale.useFloatingOverlay": {
+          "type": "boolean",
+          "default": true,
+          "description": "使用独立透明悬浮窗（仅 Windows）；关闭时仅显示状态栏"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0",
+    "@vscode/vsce": "^2.24.0"
+  }
+}

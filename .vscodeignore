@@ -1,0 +1,12 @@
+.vscode/**
+src/**
+node_modules/**
+out/test/**
+**/*.map
+**/.gitignore
+.gitattributes
+.git/**
+README.md
+*.vsix
+**/*.old.exe
+**/*.bak
