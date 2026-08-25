@@ -1,3 +1,7 @@
 node_modules/
 out/
 *.vsix
+
+# 构建产物（由 scripts/build-overlay.cmd 生成，不提交）
+media/overlay/whale-overlay.exe
+media/overlay/*.dll

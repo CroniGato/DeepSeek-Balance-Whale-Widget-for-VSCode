@@ -61,7 +61,8 @@
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "package": "vsce package"
+    "build:overlay": "scripts\\build-overlay.cmd",
+    "package": "npm run compile && npm run build:overlay && vsce package"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

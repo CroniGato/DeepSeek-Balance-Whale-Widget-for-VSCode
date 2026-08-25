@@ -46,10 +46,11 @@
 
 ```powershell
 npm install
-npm run compile   # 编译到 out/
+npm run compile        # 编译 TS 到 out/
+npm run build:overlay  # 编译 media/overlay/whale-overlay.cs → whale-overlay.exe（需 .NET Framework）
 ```
 
-F5 以 Extension Development Host 调试；`vsce package` 打包。
+F5 以 Extension Development Host 调试；`npm run package` 打包（会自动先执行上面的编译）。
 
 ## 隐私
 
