@@ -19,6 +19,7 @@ public class WhaleOverlayForm : Form {
   private const int SW_SHOWNOACTIVATE = 4;
   private const int ULW_ALPHA = 2;
   private const byte AC_SRC_ALPHA = 1;
+  private const int SNAP_MARGIN = 24;
 
   [StructLayout(LayoutKind.Sequential)]
   private struct RECT { public int Left, Top, Right, Bottom; }
@@ -80,6 +81,7 @@ public class WhaleOverlayForm : Form {
   private int downX, downY;
   private bool downMoved;
   private bool hiddenByHost;
+  private bool posApplied;
 
   // 状态
   private double balance = double.NaN;
@@ -181,17 +183,13 @@ public class WhaleOverlayForm : Form {
         ShowWindow(Handle, SW_SHOWNOACTIVATE);
       } catch { }
       TryFindCodeWindow();
-      PositionAtCodeCorner();
+      if (!posApplied) PositionAtCodeCorner();
       RenderLayered();
     };
 
     var cmdTimer = new System.Windows.Forms.Timer { Interval = 120 };
     cmdTimer.Tick += (s, ev) => ProcessCommands();
     cmdTimer.Start();
-
-    var posTimer = new System.Windows.Forms.Timer { Interval = 400 };
-    posTimer.Tick += (s, ev) => UpdatePosition();
-    posTimer.Start();
 
     animTimer = new System.Windows.Forms.Timer { Interval = 50 };
     animTimer.Tick += (s, ev) => AnimateTick();
@@ -256,6 +254,7 @@ public class WhaleOverlayForm : Form {
         if (type == "init") {
           if (msg.ContainsKey("config")) ApplyConfig(msg["config"]);
           if (msg.ContainsKey("payload")) ApplyPayload(msg["payload"]);
+          if (msg.ContainsKey("pos")) ApplyPos(msg["pos"]);
         } else if (type == "payload") {
           ApplyPayload(msg.ContainsKey("payload") ? msg["payload"] : null);
         }
@@ -345,30 +344,15 @@ public class WhaleOverlayForm : Form {
       string va = Convert.ToString(p["vAnchor"]);
       int hd = p.ContainsKey("hDist") ? Convert.ToInt32(p["hDist"]) : 0;
       int vd = p.ContainsKey("vDist") ? Convert.ToInt32(p["vDist"]) : 0;
-      int x = ha == "left" ? hd : Screen.PrimaryScreen.WorkingArea.Right - Width - hd;
-      int y = va == "top" ? vd : Screen.PrimaryScreen.WorkingArea.Bottom - Height - vd;
+      Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+      int x = ha == "left" ? wa.Left + hd : wa.Right - Width - hd;
+      int y = va == "top" ? wa.Top + vd : wa.Bottom - Height - vd;
+      if (x < wa.Left) x = wa.Left;
+      if (x + Width > wa.Right) x = wa.Right - Width;
+      if (y < wa.Top) y = wa.Top;
+      if (y + Height > wa.Bottom) y = wa.Bottom - Height;
+      posApplied = true;
       MoveLayered(x, y);
-    } catch { }
-  }
-
-  private void UpdatePosition() {
-    try {
-      IntPtr hwnd = GetForegroundWindow();
-      if (hwnd == IntPtr.Zero) return;
-      uint pid;
-      GetWindowThreadProcessId(hwnd, out pid);
-      string name = "";
-      try { name = Process.GetProcessById((int)pid).ProcessName; } catch { }
-      if (name.StartsWith("Code") || name.StartsWith("code")) {
-        RECT r;
-        if (GetWindowRect(hwnd, out r)) {
-          if (!hasCodeRect || r.Left != lastCodeRect.Left || r.Top != lastCodeRect.Top || r.Right != lastCodeRect.Right || r.Bottom != lastCodeRect.Bottom) {
-            lastCodeRect = r;
-            hasCodeRect = true;
-          }
-          PositionAtCodeCorner();
-        }
-      }
     } catch { }
   }
 
@@ -799,19 +783,17 @@ public class WhaleOverlayForm : Form {
 
   private void SnapToEdge() {
     try {
+      Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+      try {
+        Screen s = Screen.FromPoint(new Point(Left + Width / 2, Top + Height / 2));
+        if (s != null) wa = s.WorkingArea;
+      } catch { }
       int x = Left, y = Top;
-      int cx = x + Width / 2;
-      int cy = y + Height / 2;
-      int regionW = 1920, regionH = 1080;
-      if (hasCodeRect) {
-        regionW = lastCodeRect.Right - lastCodeRect.Left;
-        regionH = lastCodeRect.Bottom - lastCodeRect.Top;
-      }
-      if (cx < regionW / 4) x = 8;
-      else x = regionW - Width - 8;
-      if (cy < regionH / 4) y = 8;
-      else y = regionH - Height - 8;
-      MoveLayered(x, y);
+      if (Math.Abs(x - wa.Left) <= SNAP_MARGIN) x = wa.Left + 8;
+      else if (Math.Abs((x + Width) - wa.Right) <= SNAP_MARGIN) x = wa.Right - Width - 8;
+      if (Math.Abs(y - wa.Top) <= SNAP_MARGIN) y = wa.Top + 8;
+      else if (Math.Abs((y + Height) - wa.Bottom) <= SNAP_MARGIN) y = wa.Bottom - Height - 8;
+      if (x != Left || y != Top) MoveLayered(x, y);
     } catch { }
   }
 
