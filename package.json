@@ -1,6 +1,6 @@
 {
-  "name": "deepseek-whale-widget",
-  "displayName": "DeepSeek 小鲸鱼余额挂件",
+  "name": "deepseek-balance-whale-widget-for-vscode",
+  "displayName": "DeepSeek-Balance-Whale-Widget-for-VSCode",
   "description": "一只住在 VS Code 里的小鲸鱼娘，帮你盯着 DeepSeek 账户余额。自动复用 Cline 配置的 API Key，零重复配置。",
   "version": "0.1.0",
   "publisher": "topo-local",

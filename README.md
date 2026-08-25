@@ -1,6 +1,15 @@
-# DeepSeek 小鲸鱼余额挂件（VS Code）
+# DeepSeek-Balance-Whale-Widget-for-VSCode
 
-一只住在 VS Code 里的 DeepSeek 小鲸鱼娘，帮你盯着账户余额。参考 [DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)（DSH Web 插件）的创意，移植为 VS Code 扩展。
+一只住在 VS Code 里的 DeepSeek 小鲸鱼娘，帮你盯着账户余额。本项目是 [DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) 的 VS Code 移植版。
+
+## 与 DeepSeek-Balance-Whale-Widget 的关系
+
+[DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) 是运行在 DSH（DeepSeek Harness）Web 界面右下角的常驻余额挂件（标准 DSH 插件）。本项目是它的 **VS Code 移植版**，关系如下：
+
+- **沿用**：小鲸鱼娘形象（`DSniang1.png` / `DSniang02.png` / `rua.gif`）、按压音效（`Ya1/Ya2/D1/D2`）、随机台词，以及「峰谷定价」文案（含「梁文峰 / 梁文谷」「!?强强?!」模式）。
+- **峰谷时段一致**：工作日 9:00–12:00 与 14:00–18:00（北京时间）为高峰时段，其余为空闲时段。
+- **平台差异**：原项目是 Web 插件，挂在 DSH 网页右下角，通过页面会话令牌查询用量；本项目是 VS Code 扩展，形态为「状态栏 + Windows 独立透明悬浮窗」，通过 DeepSeek 官方 `user/balance` 接口查余额，并自动复用 Cline 的 API Key（零重复配置）。
+- **独立实现**：二者均非 DeepSeek 官方产品；本项目仅借用其创意与素材，代码为独立移植，无代码从属关系。
 
 ## 特性
 
@@ -15,7 +24,7 @@
 
 ## 安装
 
-1. 命令行执行 `vsce package` 生成 `deepseek-whale-widget-0.1.0.vsix`
+1. 命令行执行 `vsce package` 生成 `deepseek-balance-whale-widget-for-vscode-0.1.0.vsix`
 2. VS Code 扩展面板 → `...` → 从 VSIX 安装
 3. 重启 VS Code，右下角状态栏出现 `🐋`
 
