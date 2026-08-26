@@ -109,10 +109,10 @@ public class WhaleOverlayForm : Form {
   private static readonly string[] RANDOM_GROUPS_WEIGHT = { "45", "7", "7", "10", "3", "1" };
   private static readonly string[][] RANDOM_TEXTS = {
     null, // group0: balance info
-    new string[] { "好模样.. →", "好女孩..→" },
+    new string[] { "好模型...↓", "好女孩...↓" },
     new string[] { "不知道用户有什么用，先赶走吧~", "我..我..我也要挣钱吗?", "我去吃饭啦，测完叫我", "压力一只蓝色大肥鱼？！", "DeepSleep...", "坏了...用户彻底怒了?" },
     null, // gif
-    new string[] { "你目录里的dsh是什么..大烧货吗...?", "恭喜你实现token自由！token全跑了！", "真当我是便宜货啊..." },
+    new string[] { "你目录里的dsh是什么..大烧货吗...?", "恭喜你实现token自由！token全跑了！", "真当我是\n便宜货啊..." },
     new string[] { "哦鲸鱼.. " }
   };
 
@@ -596,13 +596,28 @@ public class WhaleOverlayForm : Form {
     float labelSize = Math.Max(7f, 40f * u);
     float amountSize = Math.Max(9f, 80f * u);
     float hintSize = Math.Max(6f, 36f * u);
+    float tinySize = Math.Max(7f, 44f * u); // 多行台词用更小的字号
     float gap = 12f;
+    Color[] slotColors = { Color.FromArgb(83, 107, 169), Color.FromArgb(32, 49, 112), Color.FromArgb(159, 176, 217) };
+    FontStyle[] slotStyles = { FontStyle.Bold, FontStyle.Bold, FontStyle.Regular };
+    float[] slotFs = { labelSize, amountSize, hintSize };
+    int[] slotSegs = new int[3];
+    for (int i = 0; i < 3; i++) {
+      if (string.IsNullOrEmpty(lines[i])) continue;
+      slotSegs[i] = lines[i].Split('\n').Length;
+      if (slotSegs[i] > 1) slotFs[i] = tinySize;
+    }
 
-    // 计算可见行总高度（随机台词时 label/hint 可能为空，跳过空行）
+    // 计算可见行总高度（随机台词时 label/hint 可能为空，跳过空行；含换行的台词按多行计）
     float totalH = 0;
-    if (!string.IsNullOrEmpty(lines[0])) totalH += labelSize + gap;
-    if (!string.IsNullOrEmpty(lines[1])) totalH += amountSize + gap;
-    if (!string.IsNullOrEmpty(lines[2])) totalH += hintSize + gap;
+    for (int i = 0; i < 3; i++) {
+      if (slotSegs[i] == 0) continue;
+      if (slotSegs[i] == 1) {
+        totalH += slotFs[i] + gap;
+      } else {
+        totalH += (float)Math.Ceiling(slotFs[i] * 1.6f) * slotSegs[i] + (slotSegs[i] - 1) * 4f + gap;
+      }
+    }
     if (totalH > 0) totalH -= gap;
 
     float bodyTop = by + 250f * u - 234f * u;
@@ -610,23 +625,19 @@ public class WhaleOverlayForm : Form {
     float y0 = bodyTop + (bodyBot - bodyTop - totalH) / 2f;
     int tx = bx - (int)(bw * 0.0575f); // 让文字中心对齐到 44.25%
 
-    if (!string.IsNullOrEmpty(lines[0])) {
-      using (Font f = new Font("Microsoft YaHei UI", labelSize, FontStyle.Bold)) {
-        DrawCenteredText(g, lines[0], f, tx, (int)y0, bw, (int)Math.Ceiling(labelSize * 1.6f), Color.FromArgb(83, 107, 169));
+    for (int i = 0; i < 3; i++) {
+      if (slotSegs[i] == 0) continue;
+      float fs = slotFs[i];
+      float h = (float)Math.Ceiling(fs * 1.6f);
+      using (Font f = new Font("Microsoft YaHei UI", fs, slotStyles[i])) {
+        string[] segs = lines[i].Split('\n');
+        for (int k = 0; k < segs.Length; k++) {
+          DrawCenteredText(g, segs[k], f, tx, (int)y0, bw, (int)h, slotColors[i]);
+          y0 += h;
+          if (k < segs.Length - 1) y0 += 4f;
+        }
       }
-      y0 += labelSize + gap;
-    }
-    if (!string.IsNullOrEmpty(lines[1])) {
-      using (Font f = new Font("Microsoft YaHei UI", amountSize, FontStyle.Bold)) {
-        DrawCenteredText(g, lines[1], f, tx, (int)y0, bw, (int)Math.Ceiling(amountSize * 1.6f), Color.FromArgb(32, 49, 112));
-      }
-      y0 += amountSize + gap;
-    }
-    if (!string.IsNullOrEmpty(lines[2])) {
-      using (Font f = new Font("Microsoft YaHei UI", hintSize)) {
-        DrawCenteredText(g, lines[2], f, tx, (int)y0, bw, (int)Math.Ceiling(hintSize * 1.6f), Color.FromArgb(159, 176, 217));
-      }
-      y0 += hintSize + gap;
+      y0 += gap;
     }
   }
 
