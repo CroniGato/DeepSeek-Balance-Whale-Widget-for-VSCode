@@ -596,7 +596,7 @@ public class WhaleOverlayForm : Form {
     float labelSize = Math.Max(7f, 40f * u);
     float amountSize = Math.Max(9f, 80f * u);
     float hintSize = Math.Max(6f, 36f * u);
-    float tinySize = Math.Max(7f, 44f * u); // 多行台词用更小的字号
+    float tinySize = Math.Max(7f, 52f * u); // 多行台词用更小的字号
     float gap = 12f;
     Color[] slotColors = { Color.FromArgb(83, 107, 169), Color.FromArgb(32, 49, 112), Color.FromArgb(159, 176, 217) };
     FontStyle[] slotStyles = { FontStyle.Bold, FontStyle.Bold, FontStyle.Regular };
@@ -628,12 +628,12 @@ public class WhaleOverlayForm : Form {
     for (int i = 0; i < 3; i++) {
       if (slotSegs[i] == 0) continue;
       float fs = slotFs[i];
-      float h = (float)Math.Ceiling(fs * 1.6f);
+      string[] segs = lines[i].Split('\n');
       using (Font f = new Font("Microsoft YaHei UI", fs, slotStyles[i])) {
-        string[] segs = lines[i].Split('\n');
         for (int k = 0; k < segs.Length; k++) {
-          DrawCenteredText(g, segs[k], f, tx, (int)y0, bw, (int)h, slotColors[i]);
-          y0 += h;
+          DrawCenteredText(g, segs[k], f, tx, (int)y0, bw, (int)Math.Ceiling(fs * 1.6f), slotColors[i]);
+          // 单行按字号推进（行高收紧），多行按绘制行高推进
+          y0 += slotSegs[i] == 1 ? fs : (float)Math.Ceiling(fs * 1.6f);
           if (k < segs.Length - 1) y0 += 4f;
         }
       }
